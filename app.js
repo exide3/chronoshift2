@@ -358,9 +358,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('brushColor').addEventListener('input', (e) => state.brushColor = e.target.value);
     document.getElementById('brushSize').addEventListener('input', (e) => state.brushSize = parseInt(e.target.value));
 
+    // Фильтры (исключая ASCII)
     document.getElementById('filtersList').addEventListener('click', (e) => {
         const item = e.target.closest('.effect-item');
         if (!item) return;
+        if (item.id === 'asciiEffectBtn') return; // ASCII обрабатывается отдельно
         saveHistory();
         document.querySelectorAll('.effect-item').forEach(i => i.classList.remove('active'));
         item.classList.add('active');
@@ -428,6 +430,89 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.export-option').forEach(opt => {
         opt.addEventListener('click', () => exportImage(opt.dataset.format));
     });
+
+    // --- ASCII ГЕНЕРАТОР ---
+    function renderASCII(sourceCanvas, options = {}) {
+        const { charSet = '@%#*+=-:. ', scale = 0.2, colorMode = false, fontSize = 8 } = options;
+        const w = sourceCanvas.width, h = sourceCanvas.height;
+        const ctx = sourceCanvas.getContext('2d');
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+
+        const asciiCanvas = document.createElement('canvas');
+        const aCtx = asciiCanvas.getContext('2d');
+        const charW = fontSize * 0.6, charH = fontSize;
+        const cols = Math.floor(w * scale);
+        const rows = Math.floor(h * scale * (charW / charH));
+
+        asciiCanvas.width = cols * charW;
+        asciiCanvas.height = rows * charH;
+        aCtx.fillStyle = '#000';
+        aCtx.fillRect(0, 0, asciiCanvas.width, asciiCanvas.height);
+        aCtx.font = `${fontSize}px monospace`;
+        aCtx.textBaseline = 'top';
+
+        const stepX = w / cols, stepY = h / rows;
+        for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+                let r = 0, g = 0, b = 0, count = 0;
+                const px = Math.floor(x * stepX), py = Math.floor(y * stepY);
+                for (let dy = 0; dy < stepY; dy++) {
+                    for (let dx = 0; dx < stepX; dx++) {
+                        const idx = ((py + dy) * w + (px + dx)) * 4;
+                        if (idx < imgData.length) {
+                            r += imgData[idx]; g += imgData[idx+1]; b += imgData[idx+2]; count++;
+                        }
+                    }
+                }
+                if (count === 0) continue;
+                r /= count; g /= count; b /= count;
+                const brightness = (0.299 * r + 0.587 * g + 0.114 * b);
+                const char = charSet[Math.floor((brightness / 255) * (charSet.length - 1))];
+                aCtx.fillStyle = colorMode ? `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})` : '#0f0';
+                aCtx.fillText(char, x * charW, y * charH);
+            }
+        }
+        return asciiCanvas;
+    }
+
+    // UI ASCII Модалки
+    const asciiModal = document.getElementById('asciiModal');
+    const scaleRange = document.getElementById('asciiScale');
+    const scaleVal = document.getElementById('scaleVal');
+    scaleRange.addEventListener('input', () => scaleVal.textContent = scaleRange.value);
+
+    document.getElementById('asciiEffectBtn').addEventListener('click', () => {
+        if (!getActiveLayer()) return;
+        asciiModal.style.display = 'flex';
+    });
+    document.getElementById('closeAscii').onclick = () => asciiModal.style.display = 'none';
+    document.getElementById('cancelAscii').onclick = () => asciiModal.style.display = 'none';
+
+    document.getElementById('applyAscii').onclick = () => {
+        const active = getActiveLayer();
+        if (!active) return;
+        saveHistory(); // Сохраняем оригинал для Ctrl+Z
+
+        const asciiCanvas = renderASCII(active.canvas, {
+            charSet: document.getElementById('asciiCharSet').value,
+            scale: parseFloat(scaleRange.value),
+            fontSize: parseInt(document.getElementById('asciiFontSize').value),
+            colorMode: document.getElementById('asciiColor').checked
+        });
+
+        // Заменяем слой на ASCII-версию
+        active.canvas.width = asciiCanvas.width;
+        active.canvas.height = asciiCanvas.height;
+        active.width = asciiCanvas.width;
+        active.height = asciiCanvas.height;
+        active.ctx.clearRect(0, 0, active.canvas.width, active.canvas.height);
+        active.ctx.drawImage(asciiCanvas, 0, 0);
+        active.filter = 'none';
+
+        asciiModal.style.display = 'none';
+        updateTransformInputs();
+        renderMainCanvas();
+    };
 
     // --- Математика холста ---
     function getMousePos(evt) {
