@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ChronoShift - Photo Editor</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -109,9 +109,12 @@
         </div>
     </div>
 
+    <!-- Мобильный оверлей для панелей -->
+    <div id="panelOverlay" class="panel-overlay"></div>
+
     <!-- Основной редактор -->
     <div id="editorUI" class="app-container" style="display:none;">
-        <div class="sidebar">
+        <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <span class="sidebar-title">Эффекты</span>
             </div>
@@ -144,41 +147,43 @@
         <div class="main-content">
             <div class="top-toolbar">
                 <div class="toolbar-left">
+                    <button id="toggleSidebarBtn" class="toolbar-button" title="Эффекты"><i class="fas fa-sliders-h"></i></button>
                     <span class="toolbar-brand">ChronoShift</span>
                     <div class="toolbar-divider"></div>
                     <button class="toolbar-button" id="undoBtn" title="Отменить (Ctrl+Z)"><i class="fas fa-undo"></i></button>
                     <button class="toolbar-button" id="redoBtn" title="Повторить (Ctrl+Y)"><i class="fas fa-redo"></i></button>
                     <div class="toolbar-divider"></div>
-                    <button class="toolbar-button active" data-tool="move"><i class="fas fa-arrows-alt"></i> Перемещение</button>
-                    <button class="toolbar-button" data-tool="draw"><i class="fas fa-paint-brush"></i> Кисть</button>
-                    <button class="toolbar-button" data-tool="eraser"><i class="fas fa-eraser"></i> Ластик</button>
-                    <button class="toolbar-button" data-tool="navigate"><i class="fas fa-hand-paper"></i> Навигация</button>
+                    <button class="toolbar-button active" data-tool="move"><i class="fas fa-arrows-alt"></i></button>
+                    <button class="toolbar-button" data-tool="draw"><i class="fas fa-paint-brush"></i></button>
+                    <button class="toolbar-button" data-tool="eraser"><i class="fas fa-eraser"></i></button>
+                    <button class="toolbar-button" data-tool="navigate"><i class="fas fa-hand-paper"></i></button>
                 </div>
                 <div class="toolbar-right">
                     <input type="color" id="brushColor" value="#0077b6" title="Цвет кисти">
                     <input type="range" id="brushSize" min="1" max="50" value="10" title="Размер кисти">
                     <div class="toolbar-divider"></div>
-                    <button id="editCanvasSizeBtn" class="toolbar-button" title="Настройки холста"><i class="fas fa-crop-alt"></i> Холст</button>
+                    <button id="editCanvasSizeBtn" class="toolbar-button" title="Настройки холста"><i class="fas fa-crop-alt"></i></button>
                     <button id="uploadBtn" class="toolbar-button" title="Загрузить изображение"><i class="fas fa-upload"></i></button>
                     <input type="file" id="imageUpload" accept="image/*" style="display:none;">
                     <button id="addLayerBtn" class="toolbar-button" title="Новый слой"><i class="fas fa-plus"></i></button>
+                    <button id="toggleLayersBtn" class="toolbar-button" title="Слои"><i class="fas fa-layer-group"></i></button>
                     <div class="toolbar-divider"></div>
                     <div class="export-wrapper">
-                        <button id="exportBtn" class="toolbar-button" style="background:var(--primary); color:white;" title="Экспорт"><i class="fas fa-download"></i> Экспорт</button>
+                        <button id="exportBtn" class="toolbar-button" style="background:var(--primary); color:white;" title="Экспорт"><i class="fas fa-download"></i></button>
                         <div id="exportDropdown" class="export-dropdown">
-                            <div class="export-option" data-format="png"><i class="fas fa-file-image"></i> PNG (Прозрачный)</div>
-                            <div class="export-option" data-format="jpg"><i class="fas fa-file-image"></i> JPG (Белый фон)</div>
+                            <div class="export-option" data-format="png"><i class="fas fa-file-image"></i> PNG</div>
+                            <div class="export-option" data-format="jpg"><i class="fas fa-file-image"></i> JPG</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="canvas-container">
+            <div class="canvas-container" id="canvasContainer">
                 <canvas id="mainCanvas" width="800" height="600"></canvas>
             </div>
         </div>
 
-        <div class="layers-panel">
+        <div class="layers-panel" id="layersPanel">
             <div class="layers-header">
                 <span class="layers-title">Слои</span>
             </div>
