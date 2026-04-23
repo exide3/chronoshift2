@@ -29,7 +29,7 @@
         </div>
     </div>
 
-    <!-- Модальное окно настроек холста -->
+    <!-- Модалка: Параметры холста -->
     <div id="settingsModal" class="modal-overlay" style="display:none;">
         <div class="modal-content">
             <div class="modal-header">
@@ -38,14 +38,8 @@
             </div>
             <div class="modal-body">
                 <div class="input-row">
-                    <div class="input-field">
-                        <label>Ширина (px)</label>
-                        <input type="number" id="canvasW" value="1920">
-                    </div>
-                    <div class="input-field">
-                        <label>Высота (px)</label>
-                        <input type="number" id="canvasH" value="1080">
-                    </div>
+                    <div class="input-field"><label>Ширина (px)</label><input type="number" id="canvasW" value="1920"></div>
+                    <div class="input-field"><label>Высота (px)</label><input type="number" id="canvasH" value="1080"></div>
                 </div>
                 <div class="input-field">
                     <label>Тип полотна</label>
@@ -69,7 +63,7 @@
         </div>
     </div>
 
-    <!-- Модальное окно настроек ASCII -->
+    <!-- Модалка: Генератор ASCII -->
     <div id="asciiModal" class="modal-overlay" style="display:none;">
         <div class="modal-content">
             <div class="modal-header">
@@ -109,30 +103,31 @@
         </div>
     </div>
 
+    <!-- Модалка: Настройки эффекта -->
+    <div id="effectSettingsModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="effectSettingsTitle">Настройки эффекта</h3>
+                <button id="closeEffectSettings" class="toolbar-button"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="effectSettingsBody"></div>
+            <div class="modal-footer">
+                <button id="cancelEffectSettings" class="modal-btn cancel">Отмена</button>
+                <button id="applyEffectSettings" class="modal-btn apply">Применить</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Мобильный оверлей для панелей -->
     <div id="panelOverlay" class="panel-overlay"></div>
 
     <!-- Основной редактор -->
     <div id="editorUI" class="app-container" style="display:none;">
         <div class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <span class="sidebar-title">Эффекты</span>
-            </div>
-            <div class="effects-grid" id="filtersList">
-                <div class="effect-item active" data-filter="none"><span class="effect-label">Оригинал</span></div>
-                <div class="effect-item" data-filter="grayscale(100%)"><span class="effect-label">Ч/Б</span></div>
-                <div class="effect-item" data-filter="sepia(100%)"><span class="effect-label">Сепия</span></div>
-                <div class="effect-item" data-filter="invert(100%)"><span class="effect-label">Негатив</span></div>
-                <div class="effect-item" data-filter="blur(4px)"><span class="effect-label">Размытие</span></div>
-                <div class="effect-item" data-filter="glitch"><span class="effect-label">Глитч</span></div>
-                <div class="effect-item" data-filter="contrast(300%) brightness(150%) invert(100%)"><span class="effect-label">Соляризация</span></div>
-                <div class="effect-item" data-filter="hue-rotate(190deg) saturate(500%) contrast(150%) brightness(120%)"><span class="effect-label">Киберпанк</span></div>
-                <div class="effect-item" id="asciiEffectBtn" data-filter="ascii"><span class="effect-label">ASCII Art</span></div>
-            </div>
-
-            <div class="sidebar-header" style="margin-top:20px;">
-                <span class="sidebar-title">Трансформация</span>
-            </div>
+            <div class="sidebar-header"><span class="sidebar-title">Эффекты</span></div>
+            <div class="effects-grid" id="filtersList"></div>
+            
+            <div class="sidebar-header" style="margin-top:20px;"><span class="sidebar-title">Трансформация</span></div>
             <div class="transform-controls">
                 <label>Ширина: <input type="number" id="layerWidth" disabled></label>
                 <label>Высота: <input type="number" id="layerHeight" disabled></label>
@@ -153,10 +148,11 @@
                     <button class="toolbar-button" id="undoBtn" title="Отменить (Ctrl+Z)"><i class="fas fa-undo"></i></button>
                     <button class="toolbar-button" id="redoBtn" title="Повторить (Ctrl+Y)"><i class="fas fa-redo"></i></button>
                     <div class="toolbar-divider"></div>
+                    <!-- Порядок: Перемещение → Навигация → Кисть → Ластик -->
                     <button class="toolbar-button active" data-tool="move"><i class="fas fa-arrows-alt"></i></button>
+                    <button class="toolbar-button" data-tool="navigate"><i class="fas fa-hand-paper"></i></button>
                     <button class="toolbar-button" data-tool="draw"><i class="fas fa-paint-brush"></i></button>
                     <button class="toolbar-button" data-tool="eraser"><i class="fas fa-eraser"></i></button>
-                    <button class="toolbar-button" data-tool="navigate"><i class="fas fa-hand-paper"></i></button>
                 </div>
                 <div class="toolbar-right">
                     <input type="color" id="brushColor" value="#0077b6" title="Цвет кисти">
@@ -171,8 +167,8 @@
                     <div class="export-wrapper">
                         <button id="exportBtn" class="toolbar-button" style="background:var(--primary); color:white;" title="Экспорт"><i class="fas fa-download"></i></button>
                         <div id="exportDropdown" class="export-dropdown">
-                            <div class="export-option" data-format="png"><i class="fas fa-file-image"></i> PNG</div>
-                            <div class="export-option" data-format="jpg"><i class="fas fa-file-image"></i> JPG</div>
+                            <div class="export-option" data-format="png"><i class="fas fa-file-image"></i> PNG (Прозрачный)</div>
+                            <div class="export-option" data-format="jpg"><i class="fas fa-file-image"></i> JPG (Белый фон)</div>
                         </div>
                     </div>
                 </div>
@@ -184,9 +180,7 @@
         </div>
 
         <div class="layers-panel" id="layersPanel">
-            <div class="layers-header">
-                <span class="layers-title">Слои</span>
-            </div>
+            <div class="layers-header"><span class="layers-title">Слои</span></div>
             <div id="layersList"></div>
         </div>
     </div>

@@ -38,7 +38,7 @@ body { background: var(--bg-dark); color: var(--text); height: 100vh; overflow: 
 .layers-panel { border-left: 1px solid var(--border); }
 
 .main-content {
-    flex: 1; min-width: 0; /* КРИТИЧНО: предотвращает растягивание flex-родителя */
+    flex: 1; min-width: 0;
     display: flex; flex-direction: column;
 }
 .top-toolbar {
@@ -59,12 +59,12 @@ body { background: var(--bg-dark); color: var(--text); height: 100vh; overflow: 
 .toolbar-button.active { background: var(--primary); color: white; }
 .toolbar-divider { height: 24px; width: 1px; background: var(--border); margin: 0 4px; }
 
-/* Холст: Фикс отображения больших изображений */
+/* Холст и Границы */
 .canvas-container {
-    flex: 1; min-height: 0; /* КРИТИЧНО */
+    flex: 1; min-height: 0;
     background: #030303; display: flex; align-items: center; justify-content: center;
     overflow: hidden; padding: 20px; position: relative; cursor: default;
-    touch-action: none; /* Блокирует жесты браузера на мобильных */
+    touch-action: none;
 }
 .canvas-container::before {
     content: ""; position: absolute; inset: 0;
@@ -76,24 +76,31 @@ body { background: var(--bg-dark); color: var(--text); height: 100vh; overflow: 
     z-index: 1; background: transparent; transform-origin: 0 0;
     transition: transform 0.05s linear; border: 1px solid #444;
     box-shadow: 0 0 0 1px #222, 0 15px 50px rgba(0,0,0,0.8);
-    display: block; /* Убирает inline-отступы */
+    display: block;
 }
 .canvas-container[data-tool="navigate"] { cursor: grab; }
 .canvas-container[data-tool="navigate"]:active { cursor: grabbing; }
 
 /* Эффекты */
 .effects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-.effect-item { background: #21262d; border-radius: 8px; overflow: hidden; cursor: pointer; transition: 0.2s; border: 2px solid transparent; height: 50px; display: flex; align-items: center; justify-content: center; }
-.effect-item:hover { transform: scale(1.03); background: #2a2a2a; }
+.effect-item { background: #21262d; border-radius: 8px; padding: 8px; cursor: pointer; transition: 0.2s; border: 2px solid transparent; display: flex; flex-direction: column; gap: 6px; position: relative; }
+.effect-item:hover { background: #2a2a2a; }
 .effect-item.active { border-color: var(--primary); }
-.effect-label { color: white; font-size: 0.8rem; font-weight: 600; }
+.effect-label { color: white; font-size: 0.8rem; font-weight: 600; text-align: center; }
+.effect-actions { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.effect-btn { background: #30363d; border: none; color: var(--text-dim); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; transition: 0.2s; }
+.effect-btn:hover { background: var(--primary); color: white; }
+.effect-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px; margin-top: 4px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); display: none; z-index: 50; }
+.effect-dropdown.show { display: block; }
+.effect-var { padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; color: var(--text-dim); transition: 0.2s; }
+.effect-var:hover { background: rgba(255,255,255,0.1); color: white; }
 
 /* Трансформация */
 .transform-controls label { display: block; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-dim); }
 .transform-controls input { background: #0d1117; border: 1px solid var(--border); color: white; padding: 6px; border-radius: 6px; width: 100%; }
 
 /* Слои */
-.layer-item { padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+.layer-item { padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; }
 .layer-item:hover { background: #1c2128; }
 .layer-item.active { background: #1c2128; border-left: 3px solid var(--primary); }
 .layer-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
@@ -102,26 +109,21 @@ body { background: var(--bg-dark); color: var(--text); height: 100vh; overflow: 
 .layer-actions { display: flex; align-items: center; gap: 6px; }
 .layer-actions i { cursor: pointer; color: var(--text-dim); transition: 0.2s; font-size: 0.85rem; padding: 4px; border-radius: 4px; }
 .layer-actions i:hover { color: white; background: rgba(255,255,255,0.1); }
-
-/* Экспорт Dropdown */
-.export-wrapper { position: relative; }
-.export-dropdown {
-    position: absolute; top: 110%; right: 0; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 6px; min-width: 160px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-    opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s ease; z-index: 100;
-}
-.export-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
-.export-option {
-    padding: 10px 12px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 10px;
-    color: var(--text-dim); font-size: 0.9rem; transition: 0.2s;
-}
-.export-option:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+.layer-controls { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.layer-controls input[type="range"] { flex: 1; height: 4px; accent-color: var(--primary); }
+.blend-wrapper { position: relative; }
+.blend-btn { background: #21262d; border: 1px solid var(--border); color: var(--text-dim); padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.blend-dropdown { position: absolute; top: 100%; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px; min-width: 120px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); display: none; z-index: 60; }
+.blend-dropdown.show { display: block; }
+.blend-opt { padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; color: var(--text-dim); transition: 0.2s; }
+.blend-opt:hover { background: rgba(255,255,255,0.1); color: white; }
+.active-effects { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.active-effect-tag { background: #0d1117; border: 1px solid var(--border); color: var(--primary-light); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; display: flex; align-items: center; gap: 4px; }
+.active-effect-tag i { cursor: pointer; color: var(--text-dim); }
+.active-effect-tag i:hover { color: #ff4d4d; }
 
 /* Мобильный оверлей */
-.panel-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50;
-    opacity: 0; visibility: hidden; transition: 0.3s;
-}
+.panel-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; opacity: 0; visibility: hidden; transition: 0.3s; }
 .panel-overlay.active { opacity: 1; visibility: visible; }
 
 /* Модальные окна */
@@ -145,6 +147,20 @@ body { background: var(--bg-dark); color: var(--text); height: 100vh; overflow: 
 .modal-btn.apply:hover { background: var(--primary-dark); }
 .modal-btn.cancel { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
 .modal-btn.cancel:hover { background: #21262d; color: white; }
+
+/* Экспорт Dropdown */
+.export-wrapper { position: relative; }
+.export-dropdown {
+    position: absolute; top: 110%; right: 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px; min-width: 160px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s ease; z-index: 100;
+}
+.export-dropdown.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.export-option {
+    padding: 10px 12px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    color: var(--text-dim); font-size: 0.9rem; transition: 0.2s;
+}
+.export-option:hover { background: rgba(255,255,255,0.08); color: var(--text); }
 
 /* 📱 АДАПТИВНОСТЬ */
 @media (max-width: 1100px) {
